@@ -1,0 +1,321 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "new-submission",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -800,
+        16
+      ],
+      "id": "0eb45a10-9679-447f-b1e9-137f3b02c06f",
+      "name": "Webhook",
+      "webhookId": "f384f057-ca48-4899-b6cb-6620a8eb8801"
+    },
+    {
+      "parameters": {
+        "url": "=https://api.mails.so/v1/validate?email={{ $json.body.email }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-mails-api-key",
+              "value": "2a1dff05-9796-410a-b91c-9c3a68dd241c"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -544,
+        16
+      ],
+      "id": "805f91c7-2ff9-4a81-8341-8104c4becfe3",
+      "name": "HTTP Request",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "aaf4cbcd-22b5-4049-8c14-dca8bb35f7c8",
+              "leftValue": "={{ $json.data.result }}",
+              "rightValue": "deliverable",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {
+          "ignoreCase": false
+        }
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -304,
+        0
+      ],
+      "id": "726aeb28-a11f-4f43-aabe-47b1b1e7f83b",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Get the data from the previous node (Webhook)\nconst input = $('Webhook').first().json.body;\n\n// Create a new Date object for the current time\nconst now = new Date();\n\n// Format to ISO 8601 UTC string (YYYY-MM-DDTHH:mm:ss.sssZ)\n// To comply exactly with YYYY-MM-DDTHH:mm:ssZ, we truncate the milliseconds.\nconst timestampISO = now.toISOString().split('.')[0] + 'Z';\n\n// Add the new timestamp property to the existing data\ninput.timestamp = timestampISO;\ninput.verification_status = \"valid\"\n\n// Return the modified data\nreturn [\n  {\n    json: input\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        0,
+        -16
+      ],
+      "id": "2f6e132e-0037-4e24-822f-b20b83f6047c",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1aeiwRAbyHQH6BnCWN3IqwTjKjfJTChhj8MGFdJy6Mzo",
+          "mode": "list",
+          "cachedResultName": "Lorem_Ipsum-N8N",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1aeiwRAbyHQH6BnCWN3IqwTjKjfJTChhj8MGFdJy6Mzo/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Lorem",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1aeiwRAbyHQH6BnCWN3IqwTjKjfJTChhj8MGFdJy6Mzo/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "email": "={{ $json.email }}",
+            "product": "={{ $json.product }}",
+            "timestamp": "={{ $json.timestamp }}",
+            "verification_status": "={{ $json.verification_status }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "product",
+              "displayName": "product",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "timestamp",
+              "displayName": "timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "verification_status",
+              "displayName": "verification_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        208,
+        -16
+      ],
+      "id": "2a9c0bae-b3e8-45cd-b055-5176ce3ac1fc",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "IybOTDE7Gkg1nRUk",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{ \"status\": \"success\", \"saved\": true }",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        416,
+        -16
+      ],
+      "id": "f92457a5-4e98-45c7-9314-938acd3e7942",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "enableResponseOutput": true,
+        "respondWith": "json",
+        "responseBody": "={ \n  \"status\": \"error\", \n  \"reason\": \"Invalid Email\" \n}",
+        "options": {
+          "responseCode": 400
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        208
+      ],
+      "id": "47c55632-69bd-4bc3-9bb1-ad99f75c1e34",
+      "name": "Respond to Webhook1",
+      "retryOnFail": false,
+      "executeOnce": false,
+      "alwaysOutputData": false
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{ \n  \"status\": \"error\", \n  \"reason\": \"email_api_unreachable\" }",
+        "options": {
+          "responseCode": 502
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        -288,
+        208
+      ],
+      "id": "3a6bcbb4-597d-41a2-9313-573d647a795d",
+      "name": "Respond to Webhook2"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond to Webhook2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond to Webhook1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "2948ecb1-54c4-441f-a6f9-f865a901aada",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "19b7b83e178c7084b9ba000fd4b9611b3a33a5ce0dad04f6a4257b53c3c4857b"
+  },
+  "id": "dIOwXcbgfDC5mI6I",
+  "tags": []
+}
